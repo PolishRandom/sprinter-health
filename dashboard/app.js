@@ -16,7 +16,7 @@ function csv(s){
   if(v('row_id')&&seen.has(id))continue
   seen.add(id)
   const x={state:v('state'),trip_id:v('trip_id'),time:v('time')}
-  for(const k of [...Object.keys(names),'run_s','map_kpa','baro_kpa','kmh_max','mil']){
+  for(const k of [...Object.keys(names),'run_s','map_kpa','baro_kpa','kmh_max','mil','rpm_n','rpm_min','rpm_max']){
    let n=Number(v(k).replace(',','.'))
    if(v(k)&&num(n))x[k]=n
   }
@@ -40,6 +40,16 @@ function load(a,original){
  $('source').textContent=(original?'Public example':'Imported CSV')+' · '+a.length+' readings'
  $('stamp').textContent='Last row · '+date(a.at(-1))
  $('session').replaceChildren(...groups.map((g,i)=>new Option(g[0].state=='off'?'Parked battery · '+g.length+' readings':'Session '+(groups.length-i-(off.length?1:0))+' · '+date(g[0]),i)))
+ const table=$('comparison')
+ table.replaceChildren()
+ groups.forEach((g,i)=>{
+  if(g[0].state!=='on')return
+  const stats=summarize(g),tr=table.insertRow(),button=document.createElement('button')
+  button.textContent=date(g[0])
+  button.onclick=()=>{$('session').value=i;render()}
+  tr.insertCell().append(button)
+  for(const x of [span(stats.v('rpm')),fmt(stats.spread),span(stats.pairs),span(stats.v('maf_gs'))])tr.insertCell().textContent=x
+ })
  render()
 }
 function render(){
@@ -92,3 +102,15 @@ $('open').onclick=()=>$('modal').showModal();$('close').onclick=()=>$('modal').c
 $('reset').onclick=()=>{load(sample,true);$('modal').close()}
 $('file').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;if(f.size>3000000)throw Error('Please use an export under 3 MB.');let a=csv(await f.text());if(a.length>10000)throw Error('Please select up to 10,000 rows.');load(a,false);$('err').textContent='';$('modal').close()}catch(err){$('err').textContent=err.message}finally{e.target.value=''}}
 load(sample,true)
+
+function summarize(g){
+ const v=k=>g.map(x=>x[k]).filter(Number.isFinite)
+ const pairs=g.filter(x=>num(x.intake_air)&&num(x.ambient)).map(x=>+(x.intake_air-x.ambient).toFixed(2))
+ const detailed=g.filter(x=>x.rpm_n>0&&num(x.rpm)&&num(x.rpm_sd))
+ let count=detailed.reduce((s,x)=>s+x.rpm_n,0)
+ let mean=detailed.reduce((s,x)=>s+x.rpm*x.rpm_n,0)/count
+ let spread=Math.sqrt(detailed.reduce((s,x)=>s+x.rpm_n*(x.rpm_sd**2+(x.rpm-mean)**2),0)/count)
+ const motion=v('kmh_max').some(x=>x>0)||v('kmh').some(x=>x>0)
+ const still=!motion&&v('kmh_max').length===g.length&&v('kmh_max').every(x=>x===0)
+ return {g,v,pairs,count,mean,spread,motion,still}
+}

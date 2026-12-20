@@ -84,3 +84,15 @@ In one moving-phone example, 30 of 40 overlapping windows qualified. Median puls
 about 850 rpm, consistent with two stationary OBD window means around 850 rpm.
 The recordings were not time-aligned. These are comparison values, not a diagnosis or
 a validated threshold. Prefer fixed microphone position and matched engine temperature for repeat sessions.
+
+### Comparing sessions
+
+Open **Compare engine sessions** after importing an OBD CSV. The dashboard computes
+paired intake minus ambient differences and pools RPM variation using sample counts,
+window means and population deviations. Rounded input makes the result approximate.
+The example uses maf_gs in the dashboard for the maf_g_s CSV column.
+
+Across two stationary sessions, ten paired temperature readings differed by 58–59 °C.
+Verify the intake channel independently before attributing this to a component.
+The audio median remained approximately 850 rpm after excluding windows containing
+decoded samples at or above full scale. This does not exclude compression artifacts.
