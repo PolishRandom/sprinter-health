@@ -68,3 +68,19 @@ Select a signal and move the slider to inspect each measurement.
 To explore your own readings, use **Import CSV** and select a comma-separated OBD tab export.
 The file stays in browser memory until reload. There is no automatic Sheets connection.
 Never replace the public sample with a private export or commit personal dashboard settings.
+
+## Acoustic idle comparison
+
+Use Python 3 with NumPy and FFmpeg. Run `python3 tools/idle-audio.py recording.mp4 results.csv`
+in a private working environment. The output must be a new file. Keep recordings and individual windows private.
+The script downmixes at 44.1 kHz and takes mean absolute amplitudes over 21 samples.
+Each two-second Hann window advances by one second. A pulse from 20–40 Hz is retained if
+it leads the 10–140 Hz envelope spectrum and exceeds its median power by at least 12 dB.
+This heuristic targets ordinary four-cylinder idle, so it can exclude unusual speeds and transients.
+A four-stroke four-cylinder engine has two firing opportunities per revolution. Multiplying
+a presumed firing frequency by 30 gives an approximate rpm. Harmonics and accessories can mislead.
+
+In one moving-phone example, 30 of 40 overlapping windows qualified. Median pulse was 28.33 Hz,
+about 850 rpm, consistent with two stationary OBD window means around 850 rpm.
+The recordings were not time-aligned. These are comparison values, not a diagnosis or
+a validated threshold. Prefer fixed microphone position and matched engine temperature for repeat sessions.
