@@ -23,3 +23,7 @@
 !/firmware/obd_logger/queue.h
 !/firmware/obd_logger/readings.h
 !/firmware/obd_logger/uploader.h
+
+!/dashboard/index.html
+!/dashboard/app.js
+!/dashboard/sample.js

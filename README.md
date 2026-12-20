@@ -58,3 +58,13 @@ Run `python3 tools/test-obd.py` with g++ and free loopback ports 35000 and 18190
 Run `g++ tools/test-internet.cpp -o check-wifi && ./check-wifi` to test network selection.
 These are host tests. Verify on a bench before deploying changes to a vehicle.
 See [security and contribution guidance](SECURITY.md) before sharing data or code.
+
+## Desktop and phone dashboard
+
+Download the repository ZIP, extract it and open `dashboard/index.html` in a browser.
+For phone access, serve the dashboard folder on a trusted private web server.
+The bundled example uses the eight rows from examples/idle.csv with relative times.
+Select a signal and move the slider to inspect each measurement.
+To explore your own readings, use **Import CSV** and select a comma-separated OBD tab export.
+The file stays in browser memory until reload. There is no automatic Sheets connection.
+Never replace the public sample with a private export or commit personal dashboard settings.
